@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { registerUserThunk } from "../hooks/auth/authSlice";
 
-const SignUp = () => {
+const Register = () => {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -72,4 +72,4 @@ const SignUp = () => {
   );
 };
 
-export default SignUp;
+export default Register;

@@ -1,213 +1,182 @@
-import React from 'react'
-import ProductCard from '../../components/ProductCard'
+import React, { useState, useEffect } from 'react';
+import { Carousel } from 'flowbite-react';
+import ProductCard from '../../components/ProductCard';
+import { getProducts } from '../services/productApi';
 
 const Home = () => {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await getProducts();
+        setProducts(data);
+      } catch (error) {
+        console.log('Error Fetching Products', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const newArrivals = products.slice(0, 5);
+
   return (
     <>
-      <div>
-        <div className="flex flex-row justify-between mt-5 ">
-          <div className='mt-3 items-center justify-center '>
-            <h1 className="text-2xl font-bold text-blue-600">Welcome to LowPriceMart 🛍️</h1>
-            <p className="mt-2 text-gray-600">Your best place for affordable products</p></div>
+      <div className="flex flex-row justify-between mt-5 px-10">
+        <div className="mt-3">
+          <h1 className="text-2xl font-bold text-blue-600">
+            Welcome to LowPriceMart 🛍️
+          </h1>
+          <p className="mt-2 text-gray-600">
+            Your best place for affordable products
+          </p>
+        </div>
+        <div>
+          <select className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5">
+            <option>Select Category</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothes">Clothes</option>
+            <option value="shoes">Shoes</option>
+            <option value="furniture">Furniture</option>
+          </select>
+        </div>
+      </div>
 
-          <div>
-          
+      <div className="relative w-full h-[400px] mt-10">
+        <Carousel
+          slideInterval={3000}
+          indicators={true}
+          leftControl="‹"
+          rightControl="›"
+          className="rounded-xl shadow-md"
+        >
+          <img
+            src="https://images.unsplash.com/photo-1606813902910-4b9c3ab7bfcf?auto=format&fit=crop&w=1500&q=80"
+            alt="Banner 1"
+            className="object-cover w-full h-[400px]"
+          />
+          <img
+            src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1500&q=80"
+            alt="Banner 2"
+            className="object-cover w-full h-[400px]"
+          />
+          <img
+            src="https://images.unsplash.com/photo-1561715276-a2d087060f1a?auto=format&fit=crop&w=1500&q=80"
+            alt="Banner 3"
+            className="object-cover w-full h-[400px]"
+          />
+          <img
+            src="https://images.unsplash.com/photo-1578898887932-dce23a912e2c?auto=format&fit=crop&w=1500&q=80"
+            alt="Banner 4"
+            className="object-cover w-full h-[400px]"
+          />
+        </Carousel>
 
+        <div className="absolute inset-0 bg-black/40 flex flex-col justify-center items-center text-white">
+          <h2 className="text-4xl font-bold mb-2">Discover New Trends</h2>
+          <p className="text-lg">Exclusive Deals Every Day 🔥</p>
+        </div>
+      </div>
 
-<form class="max-w-sm mx-auto">
-  <label for="countries" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Select an option</label>
-  <select id="countries" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-    <option selected>Select Category</option>
-    <option value="US">United States</option>
-    <option value="CA">Canada</option>
-    <option value="FR">France</option>
-    <option value="DE">Germany</option>
-  </select>
-</form>
+      <div className="flex flex-wrap gap-5 justify-center mt-16">
+        {loading ? (
+          <p>Loading products...</p>
+        ) : products.length > 0 ? (
+          products.map((product) => (
+            <ProductCard
+              key={product._id}
+              image={product.image}
+              title={product.name}
+              category={product.category}
+              brand={product.brand || 'N/A'}
+              amount={product.price}
+              description={product.description}
+            />
+          ))
+        ) : (
+          <p>No products found.</p>
+        )}
+      </div>
 
+      <section className="mt-20 bg-blue-600 py-16 px-10 text-white text-center rounded-2xl shadow-lg">
+        <h2 className="text-5xl font-extrabold mb-4">🆕 New Arrivals</h2>
+        <p className="text-lg text-gray-200 mb-10">
+          Freshly stocked items — grab yours before they’re gone!
+        </p>
 
-
+        {loading ? (
+          <p>Loading new arrivals...</p>
+        ) : newArrivals.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 mt-8">
+            {newArrivals.map((item) => (
+              <div
+                key={item._id}
+                className="bg-white text-gray-900 rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden"
+              >
+                <img
+                  src={item.image || 'https://via.placeholder.com/300'}
+                  alt={item.name}
+                  className="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
+                />
+                <div className="p-4">
+                  <h3 className="font-semibold text-lg text-blue-700 mb-2">
+                    {item.name}
+                  </h3>
+                  <p className="text-gray-600 text-sm mb-3">
+                    {item.description?.slice(0, 50)}...
+                  </p>
+                  <div className="flex justify-between items-center">
+                    <span className="font-bold text-lg text-green-600">
+                      ${item.price}
+                    </span>
+                    <button className="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                      Add to Cart
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
+        ) : (
+          <p>No new arrivals found.</p>
+        )}
+      </section>
+
+      <section className="mt-20 mb-20 text-center">
+        <h2 className="text-4xl font-bold text-red-700 mb-10">
+          💥 Deals To Avail
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 px-10">
+          {[1, 2, 3, 4, 5].map((_, index) => (
+            <div
+              key={index}
+              className="bg-white rounded-xl shadow-md hover:shadow-lg transition duration-300"
+            >
+              <img
+                className="w-full h-48 object-cover rounded-t-xl"
+                src="https://via.placeholder.com/300"
+                alt="Deal"
+              />
+              <div className="p-4">
+                <h3 className="text-blue-700 font-semibold mb-2">
+                  Amazing Product
+                </h3>
+                <p className="text-gray-600 text-sm">
+                  Grab this exclusive deal before it expires!
+                </p>
+                <button className="mt-3 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                  View Deal
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-
-
-
-
-<div id="default-carousel" class="relative w-full" data-carousel="slide">
-    <div class="relative h-56 overflow-hidden rounded-lg md:h-96">
-        <div class="duration-700 ease-in-out" data-carousel-item>
-            <img src="licensed-image.jpeg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="..." />
-        </div>
-        <div class="hidden duration-700 ease-in-out" data-carousel-item>
-            <img src="https://flowbite.com/docs/images/carousel/carousel-5.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="..." />
-        </div>
-        <div class="duration-700 ease-in-out" data-carousel-item>
-            <img src="https://flowbite.com/docs/images/carousel/carousel-5.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="..." />
-        </div>
-        <div class="duration-700 ease-in-out" data-carousel-item>
-            <img src="/docs/images/carousel/carousel-4.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="..." />
-        </div>
-        <div class="duration-700 ease-in-out" data-carousel-item>
-            <img src="/docs/images/carousel/carousel-5.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="..." />
-        </div>
-    </div>
-    <div class="absolute z-30 flex -translate-x-1/2 bottom-5 left-1/2 space-x-3 rtl:space-x-reverse">
-        <button type="button" class="w-3 h-3 rounded-full" aria-current="true" aria-label="Slide 1" data-carousel-slide-to="0"></button>
-        <button type="button" class="w-3 h-3 rounded-full" aria-current="false" aria-label="Slide 2" data-carousel-slide-to="1"></button>
-        <button type="button" class="w-3 h-3 rounded-full" aria-current="false" aria-label="Slide 3" data-carousel-slide-to="2"></button>
-        <button type="button" class="w-3 h-3 rounded-full" aria-current="false" aria-label="Slide 4" data-carousel-slide-to="3"></button>
-        <button type="button" class="w-3 h-3 rounded-full" aria-current="false" aria-label="Slide 5" data-carousel-slide-to="4"></button>
-    </div>
-    <button type="button" class="absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none" data-carousel-prev>
-        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/30 dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none">
-            <svg class="w-4 h-4 text-white dark:text-gray-800 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 1 1 5l4 4"/>
-            </svg>
-            <span class="sr-only">Previous</span>
-        </span>
-    </button>
-    <button type="button" class="absolute top-0 end-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none" data-carousel-next>
-        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/30 dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none">
-            <svg class="w-4 h-4 text-white dark:text-gray-800 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
-            </svg>
-            <span class="sr-only">Next</span>
-        </span>
-    </button>
-</div>
-
-
-<div className='flex flex-wrap gap-15 justify-center'>
-  <ProductCard />
-  <ProductCard />
-  <ProductCard />
-  <ProductCard />
-</div>
-
-
-
-      <div className='bg-red-700 h-70 w-360 flex items-center justify-center text-white text-8xl text-bold'>New Arival</div>
-        <div className='grid grid-cols-5 h-auto w-360 mt-20 mb-20 gap-4'>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-          <span>
-            <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-            <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-            <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-          </span>
-
-        </div>
-        <div className='bg-red-700 h-70 w-360 flex items-center justify-center text-white text-8xl text-bold'>Deal's To Avail</div>
-      </div>
-
-      <div className='grid grid-cols-5 h-auto w-360 mt-20 mb-20 gap-4'>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-        <span>
-          <img className='bg-indigo-500 h-50 w-100 border-black border-md' src="" alt="" />
-          <h1 className='text-blue-700'>Lorem ipsum dolor sit.</h1>
-          <p className='text-gray-600'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Cum, iure?</p>
-        </span>
-
-      </div>
+      </section>
     </>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;

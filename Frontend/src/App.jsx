@@ -1,13 +1,12 @@
 // App.jsx
-import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/client/Index";
 import Cart from "./pages/client/Cart";
 import Login from "./pages/Login";
 import AppLayout from "./components/global/AppLayout";
 import Product from "./pages/client/Product";
-import SignUp from "./pages/SignUp";
 import Index from "./pages/client/Index"
+import Register from "./pages/Register";
 
 const App = () => {
   return (
@@ -21,7 +20,7 @@ const App = () => {
         </Route>
 
         <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
+        <Route path="/register" element={<Register />} />
         
 
       </Routes>

@@ -1,7 +1,18 @@
 import React from "react";
+import { ShoppingCart } from 'lucide-react';
+import { addToCart } from "../pages/services/cartApi";
+const ProductCard = ({ _id, image, title, category, brand, amount, description }) => {
 
-const ProductCard = ({ image, title, category, brand, amount, description }) => {
+       const handleCart = async () => {
+    try {
+      const res = await addToCart(_id, 1)
+      alert(`${title} added to cart successfully!`);
+    } catch (error) {
+      alert("Failed to add item. Please login or try again.");
+    }
+  };
   return (
+
     <div className="w-80 bg-blue-200 border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 mt-5 mb-8">
       <img
         className="rounded-t-lg w-full h-56 object-cover"
@@ -26,23 +37,9 @@ const ProductCard = ({ image, title, category, brand, amount, description }) => 
             ${amount}
           </span>
           
-          <button className="inline-flex items-center px-3 py-2 text-sm font-medium text-white mt-25 bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:hover:bg-blue-500 dark:focus:ring-blue-800 transition">
-            Read more
-            <svg
-              className="w-3.5 h-3.5 ms-2"
-              aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 14 10"
-            >
-              <path
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M1 5h12m0 0L9 1m4 4L9 9"
-              />
-            </svg>
+          <button onClick={handleCart} className="inline-flex items-center px-3 py-2 text-sm font-medium text-white mt-25 bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:hover:bg-blue-500 dark:focus:ring-blue-800 transition">
+            Add To Card
+             <ShoppingCart />
           </button>
         </div>
       </div>
