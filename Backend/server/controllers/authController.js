@@ -14,14 +14,11 @@ exports.registerUser = async (req, res) => {
     if (userExists) {
       return res.status(400).json({ message: "User already exists" });
     }
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
+    // ✅ Plain password pass karein
     const newUser = await User.create({
       name,
       email,
-      password: hashedPassword,
+      password, // Plain password - model hash karega
     });
 
     const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
@@ -42,12 +39,29 @@ exports.registerUser = async (req, res) => {
 exports.loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
-
+    
+    if (!email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+    
     const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ message: "Invalid credentials" });
+    
+    if (!user) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
 
+    // 🔍 DEBUGGING: Yeh logs add karein
+    console.log('Input password:', password);
+    console.log('Stored hash:', user.password);
+    console.log('Hash rounds:', user.password.split('$')[2]);
+    
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(400).json({ message: "Invalid credentials" });
+    
+    console.log('Password match result:', isMatch);
+    
+    if (!isMatch) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
@@ -63,6 +77,7 @@ exports.loginUser = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
 
 exports.getProfile = async (req, res) => {
   try {

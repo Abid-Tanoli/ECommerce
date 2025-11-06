@@ -9,10 +9,10 @@ const {
   clearCart,
 } = require("../controllers/cartController");
 
-router.get("/", protect, getCart);
-router.post("/add", protect, addToCart);
-router.put("/update", protect, updateQty);
-router.delete("/remove/:productId", protect, removeFromCart);
-router.delete("/clear", protect, clearCart);
+router.get("/", getCart);
+router.post("/add", protect ,addToCart);
+router.put("/update",protect, updateQty);
+router.delete("/remove/:productId",protect, removeFromCart);
+router.delete("/clear",protect, clearCart);
 
 module.exports = router;

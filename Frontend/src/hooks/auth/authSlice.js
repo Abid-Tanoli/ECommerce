@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { registerUser, loginUser, getProfile } from "../../services/auth";
+import { registerUser, loginUser, getProfile } from "../../pages/services/auth";
 
 const userInfo = JSON.parse(localStorage.getItem("userInfo")) || null;
 

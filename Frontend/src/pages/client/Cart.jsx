@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getCart, addToCart, removeFromCart } from "../../services/cartApi";
+import { getCart, addToCart, removeFromCart } from "../services/cartApi";
 
 const Cart = () => {
   const [cart, setCart] = useState([]);

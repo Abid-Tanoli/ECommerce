@@ -9,8 +9,12 @@ const {
 } = require("../controllers/productController");
 
 const router = express.Router();
+router.route("/")
+  .get(getProducts)
+  .post(createProduct);
 
-router.route("/").get(getProducts).post(protect, admin, createProduct);
+  
+// router.route("/").get(getProducts).post(protect, admin, createProduct);
 router
   .route("/:id")
   .get(getProductById)
