@@ -1,11 +1,33 @@
+const { paginate } = require("../helpers/pagination");
 const Product = require("../models/Product");
 
 exports.getProducts = async (req, res) => {
   try {
-    const products = await Product.find();
-    res.json(products);
+
+    const { page = 1, limit = 10, category, search } = req.query;
+
+    const query = {};
+
+    if (category) {
+      query.category = category;
+    }
+
+    if (search) {
+      query.name = { $regex: search, $options: "i" }; 
+    }
+
+    // Use generic pagination helper
+    const result = await paginate(Product, query, {
+      page,
+      limit,
+      sort: { createdAt: -1 }, // newest first
+      select: "name price category image description stock",
+    });
+
+    res.status(200).json(result);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error("Error fetching products:", err.message);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -18,6 +40,25 @@ exports.getProductById = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
+exports.getRelatedProducts = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) return res.status(404).json({ message: "Product not found" });
+
+    const related = await Product.find({
+      category: product.category,
+      _id: { $ne: product._id },
+    })
+      .limit(5)
+      .select("name price category image description");
+
+    res.status(200).json(related);
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 
 exports.createProduct = async (req, res) => {
   try {

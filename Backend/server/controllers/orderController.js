@@ -1,33 +1,58 @@
+const Product = require("../models/Product");
 const Order = require("../models/Order");
 const Cart = require("../models/Cart");
 
 const createOrder = async (req, res) => {
   try {
-    const { shippingAddress, paymentMethod } = req.body;
+    const { productId, qty, shippingAddress, paymentMethod } = req.body;
 
-    const cart = await Cart.findOne({ user: req.user._id });
-    if (!cart || cart.items.length === 0) {
-      return res.status(400).json({ message: "Cart is empty" });
+    let orderItems = [];
+    let itemsPrice = 0;
+
+    if (productId && qty) {
+      const product = await Product.findById(productId);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      orderItems.push({
+        product: product._id,
+        name: product.name,
+        qty,
+        price: product.price,
+        image: product.image,
+      });
+
+      itemsPrice = product.price * qty;
+    } else {
+      const cart = await Cart.findOne({ user: req.user._id });
+      if (!cart || cart.items.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      orderItems = cart.items;
+      itemsPrice = cart.itemsPrice;
+
+      cart.items = [];
+      cart.itemsPrice = 0;
+      await cart.save();
     }
 
     const order = await Order.create({
       user: req.user._id,
-      orderItems: cart.items,
+      orderItems,
       shippingAddress,
       paymentMethod,
-      itemsPrice: cart.itemsPrice,
-      totalPrice: cart.itemsPrice,
+      itemsPrice,
+      totalPrice: itemsPrice,
     });
-
-    cart.items = [];
-    cart.itemsPrice = 0;
-    await cart.save();
 
     res.status(201).json(order);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
+
 
 const getUserOrders = async (req, res) => {
   try {

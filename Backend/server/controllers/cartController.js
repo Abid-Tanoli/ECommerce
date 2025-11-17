@@ -21,7 +21,7 @@ exports.addToCart = async (req, res) => {
 
     const product = await Product.findById(productId);
     console.log(product);
-    
+    ``
     if (!product) return res.status(404).json({ message: "Product not found" });
 
     let cart = await Cart.findOne({ user: req.user._id });

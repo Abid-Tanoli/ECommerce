@@ -6,6 +6,7 @@ const {
   createProduct,
   updateProduct,
   deleteProduct,
+  getRelatedProducts,
 } = require("../controllers/productController");
 
 const router = express.Router();
@@ -20,5 +21,7 @@ router
   .get(getProductById)
   .put(protect, admin, updateProduct)
   .delete(protect, admin, deleteProduct);
+
+  router.get("/related/:id", getRelatedProducts);
 
 module.exports = router;

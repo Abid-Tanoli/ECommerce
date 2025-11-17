@@ -1,46 +1,69 @@
 import React from "react";
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from "lucide-react";
+import { Link } from "react-router-dom";
 import { addToCart } from "../pages/services/cartApi";
-const ProductCard = ({ _id, image, title, category, brand, amount, description }) => {
 
-       const handleCart = async () => {
+const ProductCard = ({ _id, image, name, category, brand, price, description }) => {
+  const handleCart = async () => {
     try {
-      const res = await addToCart(_id, 1)
-      alert(`${title} added to cart successfully!`);
+      await addToCart(_id, 1);
+      alert(`${name} added to cart successfully!`);
     } catch (error) {
+      console.error("Add to cart error:", error);
       alert("Failed to add item. Please login or try again.");
     }
   };
-  return (
 
-    <div className="w-80 bg-blue-200 border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 mt-5 mb-8">
+  return (
+    <div className="w-80 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 mt-5 mb-8">
       <img
         className="rounded-t-lg w-full h-56 object-cover"
         src={image}
-        alt={title}
+        alt={name}
       />
       <div className="p-5">
         <h5 className="mb-2 text-xl font-bold tracking-tight text-gray-900 dark:text-white">
-          {title}
+          {name}
         </h5>
+        {brand && (
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+            <span className="font-semibold text-gray-700 dark:text-gray-300">
+              Brand:
+            </span>{" "}
+            {brand}
+          </p>
+        )}
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-          <span className="font-semibold text-gray-700 dark:text-gray-300">Category:</span> {category}
-        </p>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-          <span className="font-semibold text-gray-700 dark:text-gray-300">Brand:</span> {brand}
+          <span className="font-semibold text-gray-700 dark:text-gray-300">
+            Category:
+          </span>{" "}
+          {category}
         </p>
         <p className="text-sm text-gray-800 dark:text-gray-200 mb-3 line-clamp-3">
           {description}
         </p>
-        <div className="flex items-center justify-between">
-          <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
-            ${amount}
-          </span>
-          
-          <button onClick={handleCart} className="inline-flex items-center px-3 py-2 text-sm font-medium text-white mt-25 bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:hover:bg-blue-500 dark:focus:ring-blue-800 transition">
-            Add To Card
-             <ShoppingCart />
-          </button>
+
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
+              Rs. {price}
+            </span>
+
+            <button
+              onClick={handleCart}
+              className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:hover:bg-blue-500 dark:focus:ring-blue-800 transition"
+            >
+              Add to Cart
+              <ShoppingCart size={16} />
+            </button>
+          </div>
+
+          <Link
+            to={`/product/${_id}`}
+            className="inline-block text-center px-3 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 focus:ring-4 focus:outline-none focus:ring-green-300 dark:hover:bg-green-500 dark:focus:ring-green-800 transition"
+          >
+            View Details
+          </Link>
         </div>
       </div>
     </div>

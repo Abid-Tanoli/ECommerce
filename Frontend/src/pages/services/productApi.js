@@ -1,12 +1,23 @@
 import axiosInstance from "./api";
 
-export const getProducts = async () => {
-  const { data } = await axiosInstance.get("/products");
+export const getProducts = async (page = 1, limit = 10, category = "") => {
+  let url = `/products?page=${page}&limit=${limit}`;
+
+  if (category) {
+    url += `&category=${encodeURIComponent(category)}`;
+  }
+
+  const { data } = await axiosInstance.get(url);
   return data;
 };
 
 export const getProductById = async (id) => {
   const { data } = await axiosInstance.get(`/products/${id}`);
+  return data;
+};
+
+export const getRelatedProducts = async (id) => {
+  const { data } = await axiosInstance.get(`/products/related/${id}`);
   return data;
 };
 

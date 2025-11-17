@@ -1,50 +1,70 @@
-import React, { useState, useEffect } from 'react';
-import { Carousel } from 'flowbite-react';
-import ProductCard from '../../components/ProductCard';
-import { getProducts } from '../services/productApi';
+import React, { useState, useEffect } from "react";
+import { Carousel } from "flowbite-react";
+import ProductCard from "../../components/ProductCard";
+import { getProducts } from "../services/productApi";
+import Pagination from "../../components/global/Pagination";
 
 const Home = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [category, setCategory] = useState("");
+  const [newArrivals, setNewArrivals] = useState([]);
+
+  const fetchProducts = async (page = 1, selectedCategory = "") => {
+    setLoading(true);
+    try {
+      const res = await getProducts(page, 10, selectedCategory);
+      setProducts(res.docs || []);
+      setTotalPages(res.totalPages || 1);
+      setCurrentPage(res.currentPage || 1);
+      setNewArrivals((res.docs || []).slice(0, 5));
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getProducts();
-        setProducts(data);
-      } catch (error) {
-        console.log('Error Fetching Products', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+    fetchProducts(currentPage, category);
+  }, [currentPage, category]);
 
-  const newArrivals = products.slice(0, 5);
+  const handleCategoryChange = (e) => {
+    setCategory(e.target.value);
+    setCurrentPage(1);
+  };
 
   return (
     <>
-      <div className="flex flex-row justify-between mt-5 px-10">
+      {/* Header Section */}
+      <div className="w-full flex flex-row justify-between mt-5 px-10">
         <div className="mt-3">
           <h1 className="text-2xl font-bold text-blue-600">
-            Welcome to LowPriceMart 🛍️
+            Welcome to UnderGarmatMart 🛍️
           </h1>
           <p className="mt-2 text-gray-600">
             Your best place for affordable products
           </p>
         </div>
+
         <div>
-          <select className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5">
-            <option>Select Category</option>
-            <option value="electronics">Electronics</option>
-            <option value="clothes">Clothes</option>
-            <option value="shoes">Shoes</option>
-            <option value="furniture">Furniture</option>
+          <select
+            value={category}
+            onChange={handleCategoryChange}
+            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 mt-8"
+          >
+            <option value="">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Shoes">Shoes</option>
+            <option value="Furniture">Furniture</option>
           </select>
         </div>
       </div>
 
+      {/* Carousel Section */}
       <div className="relative w-full h-[400px] mt-10">
         <Carousel
           slideInterval={3000}
@@ -81,6 +101,7 @@ const Home = () => {
         </div>
       </div>
 
+      {/* Products Section */}
       <div className="flex flex-wrap gap-5 justify-center mt-16">
         {loading ? (
           <p>Loading products...</p>
@@ -88,11 +109,12 @@ const Home = () => {
           products.map((product) => (
             <ProductCard
               key={product._id}
+              _id={product._id}
               image={product.image}
-              title={product.name}
+              name={product.name}
               category={product.category}
-              brand={product.brand || 'N/A'}
-              amount={product.price}
+              brand={product.brand || "N/A"}
+              price={product.price}
               description={product.description}
             />
           ))
@@ -101,9 +123,16 @@ const Home = () => {
         )}
       </div>
 
-      <section className="mt-20 bg-blue-600 py-16 px-10 text-white text-center rounded-2xl shadow-lg">
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={(newPage) => setCurrentPage(newPage)}
+      />
+
+      {/* New Arrivals Section */}
+      <section className="w-450 mt-20 bg-white py-16 px-10 text-black text-center rounded-2xl shadow-lg">
         <h2 className="text-5xl font-extrabold mb-4">🆕 New Arrivals</h2>
-        <p className="text-lg text-gray-200 mb-10">
+        <p className="text-lg text-gray-800 mb-10">
           Freshly stocked items — grab yours before they’re gone!
         </p>
 
@@ -114,10 +143,10 @@ const Home = () => {
             {newArrivals.map((item) => (
               <div
                 key={item._id}
-                className="bg-white text-gray-900 rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden"
+                className="bg-blue-200 text-gray-900 rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden"
               >
                 <img
-                  src={item.image || 'https://via.placeholder.com/300'}
+                  src={item.image || "https://via.placeholder.com/300"}
                   alt={item.name}
                   className="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
                 />
@@ -128,14 +157,9 @@ const Home = () => {
                   <p className="text-gray-600 text-sm mb-3">
                     {item.description?.slice(0, 50)}...
                   </p>
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-lg text-green-600">
-                      ${item.price}
-                    </span>
-                    <button className="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
-                      Add to Cart
-                    </button>
-                  </div>
+                  <span className="font-bold text-lg text-green-600">
+                    Rs. {item.price}
+                  </span>
                 </div>
               </div>
             ))}
@@ -145,7 +169,8 @@ const Home = () => {
         )}
       </section>
 
-      <section className="mt-20 mb-20 text-center">
+      {/* Deals Section */}
+      <section className="bg-white w-450 rounded-2xl py-16 px-10 mt-20 mb-20 text-center">
         <h2 className="text-4xl font-bold text-red-700 mb-10">
           💥 Deals To Avail
         </h2>
@@ -153,7 +178,7 @@ const Home = () => {
           {[1, 2, 3, 4, 5].map((_, index) => (
             <div
               key={index}
-              className="bg-white rounded-xl shadow-md hover:shadow-lg transition duration-300"
+              className="bg-blue-200 rounded-xl shadow-md hover:shadow-lg transition duration-300"
             >
               <img
                 className="w-full h-48 object-cover rounded-t-xl"
