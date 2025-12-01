@@ -1,27 +1,20 @@
-const express = require("express");
-const { protect, admin } = require("../middleware/authMiddleware");
-const {
+import express from "express";
+import {
   getProducts,
   getProductById,
+  getRelatedProducts,
   createProduct,
   updateProduct,
   deleteProduct,
-  getRelatedProducts,
-} = require("../controllers/productController");
+} from "../controllers/productController.js";
 
 const router = express.Router();
-router.route("/")
-  .get(getProducts)
-  .post(createProduct);
 
-  
-// router.route("/").get(getProducts).post(protect, admin, createProduct);
-router
-  .route("/:id")
-  .get(getProductById)
-  .put(protect, admin, updateProduct)
-  .delete(protect, admin, deleteProduct);
+router.get("/", getProducts);
+router.get("/:id", getProductById);
+router.get("/related/:id", getRelatedProducts);
+router.post("/", createProduct);
+router.put("/:id", updateProduct);
+router.delete("/:id", deleteProduct);
 
-  router.get("/related/:id", getRelatedProducts);
-
-module.exports = router;
+export default router;

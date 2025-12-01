@@ -1,9 +1,8 @@
-const { paginate } = require("../helpers/pagination");
-const Product = require("../models/Product");
+import { paginate } from "../helpers/pagination.js";
+import Product from "../models/Product.js";
 
-exports.getProducts = async (req, res) => {
+export const getProducts = async (req, res) => {
   try {
-
     const { page = 1, limit = 10, category, search } = req.query;
 
     const query = {};
@@ -16,22 +15,21 @@ exports.getProducts = async (req, res) => {
       query.name = { $regex: search, $options: "i" }; 
     }
 
-    // Use generic pagination helper
     const result = await paginate(Product, query, {
       page,
       limit,
-      sort: { createdAt: -1 }, // newest first
+      sort: { createdAt: -1 },
       select: "name price category image description stock",
     });
 
     res.status(200).json(result);
   } catch (err) {
     console.error("Error fetching products:", err.message);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };
 
-exports.getProductById = async (req, res) => {
+export const getProductById = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found" });
@@ -41,7 +39,7 @@ exports.getProductById = async (req, res) => {
   }
 };
 
-exports.getRelatedProducts = async (req, res) => {
+export const getRelatedProducts = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found" });
@@ -51,7 +49,7 @@ exports.getRelatedProducts = async (req, res) => {
       _id: { $ne: product._id },
     })
       .limit(5)
-      .select("name price category image description");
+      .select("name price category image description stock");
 
     res.status(200).json(related);
   } catch (err) {
@@ -59,8 +57,7 @@ exports.getRelatedProducts = async (req, res) => {
   }
 };
 
-
-exports.createProduct = async (req, res) => {
+export const createProduct = async (req, res) => {
   try {
     const { name, description, price, category, image, stock } = req.body;
 
@@ -73,7 +70,7 @@ exports.createProduct = async (req, res) => {
   }
 };
 
-exports.updateProduct = async (req, res) => {
+export const updateProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found" });
@@ -87,7 +84,7 @@ exports.updateProduct = async (req, res) => {
   }
 };
 
-exports.deleteProduct = async (req, res) => {
+export const deleteProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found" });

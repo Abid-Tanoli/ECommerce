@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import ProductCard from "../../components/ProductCard";
-import { getProducts } from "../services/productApi";
+import { getProducts } from "../../services/productApi";
 import Pagination from "../../components/global/Pagination";
 
 const Product = () => {
@@ -10,7 +9,6 @@ const Product = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [category, setCategory] = useState("");
-  const [newArrivals, setNewArrivals] = useState([]);
 
   const fetchProducts = async (page = 1, selectedCategory = "") => {
     setLoading(true);
@@ -19,7 +17,7 @@ const Product = () => {
       setProducts(res.docs);
       setTotalPages(res.totalPages);
       setCurrentPage(res.currentPage);
-      setNewArrivals(res.docs.slice(0, 5));
+      setCategory(res.category)
     } catch (error) {
       console.error("Error fetching products:", error);
     } finally {
@@ -31,6 +29,10 @@ const Product = () => {
     fetchProducts(currentPage, category);
   }, [currentPage, category]);
 
+  const addToCart = (id) => {
+    console.log("Add to Cart clicked:", id);
+    
+  };
 
   return (
     <div>
@@ -49,14 +51,16 @@ const Product = () => {
                 brand={product.brand || "N/A"}
                 price={product.price}
                 description={product.description}
+                countInStock={product.stock}
+                addToCart={() => addToCart(product._id)}
               />
             ))
           ) : (
             <p>No products found.</p>
           )}
         </div>
-
       </div>
+
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}

@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { registerUser, loginUser, getProfile } from "../../pages/services/auth";
+import { registerUser, loginUser, getProfile } from "../../services/auth";
 
 const userInfo = JSON.parse(localStorage.getItem("userInfo")) || null;
 
@@ -59,7 +59,6 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-
       .addCase(registerUserThunk.pending, (state) => {
         state.loading = true;
       })
@@ -86,8 +85,19 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
+      .addCase(getProfileThunk.pending, (state) => {
+        state.loading = true;
+      })
       .addCase(getProfileThunk.fulfilled, (state, action) => {
+        state.loading = false;
         state.user = { ...state.user, ...action.payload };
+      })
+      .addCase(getProfileThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.user = null;
+        state.error = action.payload;
+        localStorage.removeItem("userInfo");
+        localStorage.removeItem("token");
       });
   },
 });

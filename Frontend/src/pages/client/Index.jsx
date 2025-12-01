@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Carousel } from "flowbite-react";
 import ProductCard from "../../components/ProductCard";
-import { getProducts } from "../services/productApi";
+import { getProducts } from "../../services/productApi";
 import Pagination from "../../components/global/Pagination";
 
 const Home = () => {
@@ -38,11 +38,10 @@ const Home = () => {
 
   return (
     <>
-      {/* Header Section */}
       <div className="w-full flex flex-row justify-between mt-5 px-10">
         <div className="mt-3">
           <h1 className="text-2xl font-bold text-blue-600">
-            Welcome to UnderGarmatMart 🛍️
+            Welcome to LowPriceMart 
           </h1>
           <p className="mt-2 text-gray-600">
             Your best place for affordable products
@@ -64,7 +63,6 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Carousel Section */}
       <div className="relative w-full h-[400px] mt-10">
         <Carousel
           slideInterval={3000}
@@ -97,11 +95,10 @@ const Home = () => {
 
         <div className="absolute inset-0 bg-black/40 flex flex-col justify-center items-center text-white">
           <h2 className="text-4xl font-bold mb-2">Discover New Trends</h2>
-          <p className="text-lg">Exclusive Deals Every Day 🔥</p>
+          <p className="text-lg">Exclusive Deals Every Day</p>
         </div>
       </div>
 
-      {/* Products Section */}
       <div className="flex flex-wrap gap-5 justify-center mt-16">
         {loading ? (
           <p>Loading products...</p>
@@ -116,6 +113,7 @@ const Home = () => {
               brand={product.brand || "N/A"}
               price={product.price}
               description={product.description}
+              countInStock={product.stock}
             />
           ))
         ) : (
@@ -131,7 +129,7 @@ const Home = () => {
 
       {/* New Arrivals Section */}
       <section className="w-450 mt-20 bg-white py-16 px-10 text-black text-center rounded-2xl shadow-lg">
-        <h2 className="text-5xl font-extrabold mb-4">🆕 New Arrivals</h2>
+        <h2 className="text-5xl font-extrabold mb-4">New Arrivals</h2>
         <p className="text-lg text-gray-800 mb-10">
           Freshly stocked items — grab yours before they’re gone!
         </p>
@@ -172,7 +170,7 @@ const Home = () => {
       {/* Deals Section */}
       <section className="bg-white w-450 rounded-2xl py-16 px-10 mt-20 mb-20 text-center">
         <h2 className="text-4xl font-bold text-red-700 mb-10">
-          💥 Deals To Avail
+          Deals To Avail
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 px-10">
           {[1, 2, 3, 4, 5].map((_, index) => (

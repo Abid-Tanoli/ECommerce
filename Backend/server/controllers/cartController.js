@@ -1,7 +1,7 @@
-const Cart = require("../models/Cart");
-const Product = require("../models/Product");
+import Cart from "../models/Cart.js";
+import Product from "../models/Product.js";
 
-exports.getCart = async (req, res) => {
+export const getCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ user: req.user._id }).populate("items.product");
 
@@ -15,13 +15,11 @@ exports.getCart = async (req, res) => {
   }
 };
 
-exports.addToCart = async (req, res) => {
+export const addToCart = async (req, res) => {
   try {
     const { productId, qty } = req.body;
 
     const product = await Product.findById(productId);
-    console.log(product);
-    ``
     if (!product) return res.status(404).json({ message: "Product not found" });
 
     let cart = await Cart.findOne({ user: req.user._id });
@@ -41,8 +39,7 @@ exports.addToCart = async (req, res) => {
         itemsPrice: qty * product.price,
       });
     } else {
-      
-    const existingItem = cart.items.find((i) => i.product.toString() === productId);
+      const existingItem = cart.items.find((i) => i.product.toString() === productId);
 
       if (existingItem) {
         existingItem.qty += qty;
@@ -67,7 +64,7 @@ exports.addToCart = async (req, res) => {
   }
 };
 
-exports.updateQty = async (req, res) => {
+export const updateQty = async (req, res) => {
   try {
     const { productId, qty } = req.body;
 
@@ -78,8 +75,6 @@ exports.updateQty = async (req, res) => {
     if (!item) return res.status(404).json({ message: "Item not found" });
 
     item.qty = qty;
-
-    // Recalculate total
     cart.itemsPrice = cart.items.reduce((sum, item) => sum + item.qty * item.price, 0);
     cart.updatedAt = Date.now();
 
@@ -90,7 +85,7 @@ exports.updateQty = async (req, res) => {
   }
 };
 
-exports.removeFromCart = async (req, res) => {
+export const removeFromCart = async (req, res) => {
   try {
     const { productId } = req.params;
 
@@ -98,7 +93,6 @@ exports.removeFromCart = async (req, res) => {
     if (!cart) return res.status(404).json({ message: "Cart not found" });
 
     cart.items = cart.items.filter((i) => i.product.toString() !== productId);
-
     cart.itemsPrice = cart.items.reduce((sum, item) => sum + item.qty * item.price, 0);
     cart.updatedAt = Date.now();
 
@@ -109,7 +103,7 @@ exports.removeFromCart = async (req, res) => {
   }
 };
 
-exports.clearCart = async (req, res) => {
+export const clearCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ user: req.user._id });
     if (!cart) return res.status(404).json({ message: "Cart not found" });

@@ -1,11 +1,3 @@
-/**
- * Generic Pagination Helper for Mongoose
- * @param {Object} model - Mongoose model to query (e.g. Product)
- * @param {Object} query - MongoDB filter object (e.g. { category: 'Electronics' })
- * @param {Object} options - Pagination options: { page, limit, sort, populate, select }
- * @returns {Object} Paginated data with metadata
- */
-
 export const paginate = async (model, query = {}, options = {}) => {
   try {
     const page = parseInt(options.page, 10) > 0 ? parseInt(options.page, 10) : 1;
