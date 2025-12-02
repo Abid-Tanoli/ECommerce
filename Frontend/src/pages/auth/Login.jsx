@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { loginUserThunk } from "../hooks/auth/authSlice";
+import { loginUserThunk } from "../../hooks/auth/authSlice";
 
 const Login = () => {
   const [form, setForm] = useState({ email: "", password: "" });
